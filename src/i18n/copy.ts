@@ -1,10 +1,18 @@
 import type { LocaleCode } from '../engine/types.js';
 
 export const MONETIZATION_CONFIG = {
-  // Zero-cost monetization slots: replace "#" with your live Gumroad, Ko-fi, or affiliate URLs anytime.
-  supportUrl: 'https://github.com/66pigniu/margintruth-calculator',
-  templatePackUrl: 'https://github.com/66pigniu/margintruth-calculator#pro-spreadsheet-pack',
+  // Zero-cost monetization slots: live Ko-fi page + affiliate links.
+  supportUrl: 'https://ko-fi.com/margintruth',
+  templatePackUrl: 'https://ko-fi.com/margintruth/shop',
   partners: [
+    {
+      name: 'Support MarginTruth on Ko-fi',
+      tagEn: 'Buy a Coffee · Free Tool',
+      tagZh: '支持免费工具 · Ko-fi',
+      descEn: 'Saved you from a losing SKU? Fuel 2026 fee updates & unlock upcoming Pro Seller Spreadsheet Packs on Ko-fi.',
+      descZh: '帮你避开了亏本 SKU？欢迎在 Ko-fi 请开发者喝杯咖啡，支持 2026 费率持续更新与进阶表格模板。',
+      url: 'https://ko-fi.com/margintruth',
+    },
     {
       name: 'Shopify',
       tagEn: 'Lowest Marketplace Fee',

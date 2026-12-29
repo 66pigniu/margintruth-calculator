@@ -131,7 +131,7 @@ export function renderBottomKnowledgeAndGrowth(locale: LocaleCode): string {
   ).join('');
   const resHtml = MONETIZATION_CONFIG.partners
     .map(
-      (p) => `<a class="res-card" href="${p.url}" target="_blank" rel="noopener noreferrer">
+      (p) => `<a class="res-card" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <strong>${esc(p.name)}</strong><span class="tag healthy">${esc(isZh ? p.tagZh : p.tagEn)}</span>
         </div>
@@ -143,5 +143,5 @@ export function renderBottomKnowledgeAndGrowth(locale: LocaleCode): string {
   return `<section class="section-block"><h3 style="margin:0 0 12px">${esc(t.guideTitle)}</h3><div class="guide-grid">${guideHtml}</div></section>
     <section class="section-block"><h3 style="margin:0 0 12px">${esc(t.faqTitle)}</h3>${faqHtml}</section>
     <section class="section-block"><h3 style="margin:0 0 12px">${esc(t.resourcesTitle)}</h3><div class="res-grid">${resHtml}</div></section>
-    <footer class="footer">${esc(t.footerNote)}</footer>`;
+    <footer class="footer">${esc(t.footerNote)} · <a href="${esc(MONETIZATION_CONFIG.supportUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">${isZh ? '在 Ko-fi 支持本项目' : 'Support MarginTruth on Ko-fi'}</a></footer>`;
 }
