@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://66pigniu.github.io/margintruth-calculator/sitemap.xml

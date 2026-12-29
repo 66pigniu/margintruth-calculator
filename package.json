@@ -1,0 +1,20 @@
+{
+  "name": "margintruth-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MarginTruth 2026: Free Multi-Platform Seller Profit, Hidden Fee & Break-Even ROAS Calculator (TikTok Shop, Etsy, Amazon FBA, Shopify)",
+  "scripts": {
+    "dev": "vite",
+    "build:engine": "tsc -p tsconfig.engine.json",
+    "build": "npm run build:engine && vite build",
+    "preview": "vite preview",
+    "test:logic": "node tests/test_fee_calculator.mjs",
+    "test:e2e": "npx playwright test tests/e2e.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}
