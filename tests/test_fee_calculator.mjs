@@ -101,6 +101,15 @@ test('8. Negative or NaN inputs are safely sanitized without throwing', () => {
   assert.equal(res.inputs.sellingPrice, 0);
   assert.equal(res.inputs.cogs, 0);
   assert.equal(res.inputs.returnRatePct, 60);
+  const etsyZero = res.results.find((r) => r.id === 'etsy');
+  assert.equal(etsyZero.platformFeesTotal, 0);
+});
+
+test('9. High-cost product expands solver upper bound past $50,000 cleanly', () => {
+  const rec = solveRecommendedPrice('shopify', { ...DEFAULT_INPUTS, sellingPrice: 20000, cogs: 30000, sellerShippingCost: 500, adCpa: 2000, targetMarginPct: 25 });
+  assert.ok(rec !== null && rec > 40000, `expected high-ticket price > 40000, got ${rec}`);
+  const verify = compareAllPlatforms({ ...DEFAULT_INPUTS, sellingPrice: rec, cogs: 30000, sellerShippingCost: 500, adCpa: 2000, targetMarginPct: 25 }).results.find((r) => r.id === 'shopify');
+  assert.ok(Math.abs(verify.netMarginPct - 25) < 0.08);
 });
 
 console.log(JSON.stringify({ check: 'test_fee_calculator', pass: true, total_tests: passed, failed: 0 }, null, 2));

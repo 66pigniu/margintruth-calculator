@@ -12,9 +12,14 @@ const STORAGE_LOCALE_KEY = 'margintruth_locale_v1';
 
 let locale: LocaleCode = (localStorage.getItem(STORAGE_LOCALE_KEY) === 'zh' ? 'zh' : 'en');
 let theme: 'light' | 'dark' = (localStorage.getItem(STORAGE_THEME_KEY) === 'dark' ? 'dark' : 'light');
-let activePresetId = PRESET_SCENARIOS[0].id;
+const hasUrlOverrides = new URLSearchParams(window.location.search).has('p');
+let activePresetId = hasUrlOverrides ? '' : PRESET_SCENARIOS[0].id;
 let inputs: ProductInputs = decodeInputsFromUrl(DEFAULT_INPUTS);
 let savedSkus: SavedSkuRecord[] = loadSavedSkus();
+
+function escAttr(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 function loadSavedSkus(): SavedSkuRecord[] {
   try {
@@ -77,12 +82,12 @@ function renderShell(): void {
         <aside class="panel">
           <h3>${t.inputsHeading}</h3>
           <div class="field-grid">
-            <div class="field full"><label for="inp-skuName">${t.skuName}</label><input id="inp-skuName" data-field="skuName" type="text" value="${inputs.skuName.replace(/"/g, '&quot;')}" /></div>
+            <div class="field full"><label for="inp-skuName">${t.skuName}</label><input id="inp-skuName" data-field="skuName" type="text" value="${escAttr(inputs.skuName)}" /></div>
             <div class="field full"><label for="inp-region">${t.region}</label>
               <select id="inp-region" data-field="region">
-                <option value="US" ${inputs.region === 'US' ? 'selected' : ''}>United States (US · 6% TikTok / 3%+$0.25 Etsy)</option>
-                <option value="UK" ${inputs.region === 'UK' ? 'selected' : ''}>United Kingdom (UK · 9% TikTok / 0.32% Etsy Reg Fee)</option>
-                <option value="EU" ${inputs.region === 'EU' ? 'selected' : ''}>European Union (EU · 0.47% Etsy 2026 Reg Fee)</option>
+                <option value="US" ${inputs.region === 'US' ? 'selected' : ''}>${isZh ? '美国 US（TikTok 6% · Etsy 无监管费）' : 'US — TikTok 6% · Etsy 3%+$0.25'}</option>
+                <option value="UK" ${inputs.region === 'UK' ? 'selected' : ''}>${isZh ? '英国 UK（TikTok 9% · Etsy 0.32%监管费）' : 'UK — TikTok 9% · Etsy +0.32% Reg'}</option>
+                <option value="EU" ${inputs.region === 'EU' ? 'selected' : ''}>${isZh ? '欧盟 EU（Etsy 0.47% 监管费）' : 'EU — Etsy 4%+$0.30 · +0.47% Reg'}</option>
               </select>
             </div>
             ${numField('sellingPrice', t.sellingPrice, inputs.sellingPrice)}
@@ -101,9 +106,9 @@ function renderShell(): void {
               ${numField('tiktokFbtFee', t.tiktokFbt, inputs.tiktokFbtFee)}
               <div class="field full"><label for="inp-etsyOffsiteAdsPct">${t.etsyOffsite}</label>
                 <select id="inp-etsyOffsiteAdsPct" data-field="etsyOffsiteAdsPct">
-                  <option value="0" ${inputs.etsyOffsiteAdsPct === 0 ? 'selected' : ''}>0% (Organic / Off)</option>
-                  <option value="12" ${inputs.etsyOffsiteAdsPct === 12 ? 'selected' : ''}>12% (&gt;$10k/yr Seller Mandatory Tier)</option>
-                  <option value="15" ${inputs.etsyOffsiteAdsPct === 15 ? 'selected' : ''}>15% (&lt;$10k/yr Standard Offsite Ads)</option>
+                  <option value="0" ${inputs.etsyOffsiteAdsPct === 0 ? 'selected' : ''}>${isZh ? '0%（自然流量 / 未触发站外广告）' : '0% (Organic / Off)'}</option>
+                  <option value="12" ${inputs.etsyOffsiteAdsPct === 12 ? 'selected' : ''}>${isZh ? '12%（年销 >$1万 强制档位）' : '12% (>$10k/yr Mandatory Tier)'}</option>
+                  <option value="15" ${inputs.etsyOffsiteAdsPct === 15 ? 'selected' : ''}>${isZh ? '15%（年销 <$1万 标准站外广告）' : '15% (<$10k/yr Standard Tier)'}</option>
                 </select>
               </div>
               ${numField('amazonReferralPct', t.amazonRef, inputs.amazonReferralPct, '0.5')}
@@ -194,6 +199,10 @@ function bindShellEvents(): void {
       else if (key === 'region') inputs.region = el.value as RegionCode;
       else if (key === 'etsyOffsiteAdsPct') inputs.etsyOffsiteAdsPct = Number(el.value) as 0 | 12 | 15;
       else (inputs as unknown as Record<string, number>)[key] = Number(el.value) || 0;
+      if (activePresetId) {
+        activePresetId = '';
+        document.querySelectorAll('.preset-btn.active').forEach((b) => b.classList.remove('active'));
+      }
       updateOutputs();
     };
     el.addEventListener('input', handler);

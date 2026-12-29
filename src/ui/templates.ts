@@ -24,6 +24,7 @@ function renderPlatformCard(res: PlatformResult, isBest: boolean, locale: Locale
       (f) => `<li><span>${esc(isZh ? f.labelZh : f.labelEn)}</span><span class="num">-${fmtUsd(f.amount)}</span></li>`,
     )
     .join('');
+  const itemizedTotal = res.feeBreakdown.reduce((sum, f) => sum + f.amount, 0);
 
   return `<article class="p-card ${isBest ? 'best' : ''} ${res.status === 'loss' ? 'loss' : ''}" data-platform="${res.id}">
     <div class="p-head">
@@ -41,7 +42,7 @@ function renderPlatformCard(res: PlatformResult, isBest: boolean, locale: Locale
       <div class="m-box"><span>${esc(t.recPrice)}</span><strong class="num">${esc(recText)}</strong></div>
     </div>
     <details>
-      <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--accent)">${esc(t.feeDetailToggle)} (${fmtUsd(res.platformFeesTotal)})</summary>
+      <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--accent)">${esc(t.feeDetailToggle)} (${fmtUsd(itemizedTotal)})</summary>
       <ul class="fee-list">
         <li><span>${isZh ? '订单总收入 (含买家运费)' : 'Gross Revenue (incl. ship)'}</span><span class="num">${fmtUsd(res.grossRevenue)}</span></li>
         <li><span>${isZh ? '货本 + 运费/包材' : 'COGS + Shipping & Pack'}</span><span class="num">-${fmtUsd(res.cogsAndFulfillment)}</span></li>
@@ -87,13 +88,13 @@ export function renderSavedSkuTable(records: SavedSkuRecord[], locale: LocaleCod
   const rows = records
     .map(
       (rec) => `<tr>
-      <td><strong>${esc(rec.inputs.skuName)}</strong> <span style="color:var(--muted);font-size:11px">(${rec.inputs.region})</span></td>
+      <td><strong>${esc(rec.inputs.skuName)}</strong> <span style="color:var(--muted);font-size:11px">(${esc(rec.inputs.region)})</span></td>
       <td class="num">${fmtUsd(rec.inputs.sellingPrice)}</td>
       <td class="num">${fmtUsd(rec.inputs.cogs)}</td>
-      <td>${rec.bestPlatform.toUpperCase()}</td>
+      <td>${esc(rec.bestPlatform.toUpperCase())}</td>
       <td class="num" style="color:${rec.bestProfit >= 0 ? 'var(--green)' : 'var(--red)'};font-weight:700">${fmtUsd(rec.bestProfit, true)} (${rec.bestMarginPct.toFixed(1)}%)</td>
       <td class="num" style="color:${rec.worstProfit >= 0 ? 'var(--amber)' : 'var(--red)'}">${fmtUsd(rec.worstProfit, true)}</td>
-      <td><button class="del-btn" data-del-sku="${rec.id}" type="button">${isZh ? '删除' : 'Remove'}</button></td>
+      <td><button class="del-btn" data-del-sku="${esc(rec.id)}" type="button">${isZh ? '删除' : 'Remove'}</button></td>
     </tr>`,
     )
     .join('');

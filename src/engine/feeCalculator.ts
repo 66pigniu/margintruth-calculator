@@ -71,9 +71,9 @@ function evaluateSinglePlatform(id: MarketplaceId, inp: ProductInputs): Omit<Pla
     name = `Etsy 2026 (${inp.region})`;
     accentColor = '#F97316';
     const rates = getEtsyRegionRates(inp.region);
-    const listingFee = 0.2;
+    const listingFee = grossRevenue > 0 ? 0.2 : 0;
     const txFee = grossRevenue * 0.065;
-    const payFee = grossRevenue * rates.payPct + rates.payFixed;
+    const payFee = grossRevenue > 0 ? grossRevenue * rates.payPct + rates.payFixed : 0;
     const regFee = grossRevenue * rates.regPct;
     const offsiteFee = inp.etsyOffsiteAdsPct > 0 ? Math.min(100, grossRevenue * (inp.etsyOffsiteAdsPct / 100)) : 0;
     platformFeesTotal = listingFee + txFee + payFee + regFee + offsiteFee;
@@ -140,16 +140,17 @@ function evaluateSinglePlatform(id: MarketplaceId, inp: ProductInputs): Omit<Pla
   };
 }
 
-export function solveRecommendedPrice(id: MarketplaceId, inp: ProductInputs): number | null {
+export function solveRecommendedPrice(id: MarketplaceId, rawInp: ProductInputs): number | null {
+  const inp = sanitizeInputs(rawInp);
   const target = inp.targetMarginPct;
   const check = (price: number): number => evaluateSinglePlatform(id, { ...inp, sellingPrice: price }).netMarginPct;
   let lo = 0.5;
   let hi = Math.max(20, inp.sellingPrice * 4 + inp.cogs * 6 + inp.adCpa * 6 + 50);
-  if (check(hi) < target) {
-    hi = 50000;
-    if (check(hi) < target) return null;
+  while (check(hi) < target && hi < 1e7) {
+    hi *= 4;
   }
-  for (let i = 0; i < 42; i++) {
+  if (check(hi) < target) return null;
+  for (let i = 0; i < 48; i++) {
     const mid = (lo + hi) / 2;
     if (check(mid) >= target) hi = mid;
     else lo = mid;

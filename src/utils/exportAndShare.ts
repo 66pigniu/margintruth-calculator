@@ -1,5 +1,10 @@
 import type { ComparisonSummary, ProductInputs, RegionCode } from '../engine/types.js';
 
+function safeCsvCell(raw: string): string {
+  const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${neutralized.replace(/"/g, '""')}"`;
+}
+
 export function buildCsvContent(summary: ComparisonSummary): string {
   const header = [
     'SKU',
@@ -18,9 +23,9 @@ export function buildCsvContent(summary: ComparisonSummary): string {
     'MinPrice_For_TargetMargin_USD',
   ];
   const rows = summary.results.map((r) => [
-    `"${summary.inputs.skuName.replace(/"/g, '""')}"`,
+    safeCsvCell(summary.inputs.skuName),
     summary.inputs.region,
-    `"${r.name}"`,
+    safeCsvCell(r.name),
     r.grossRevenue.toFixed(2),
     r.cogsAndFulfillment.toFixed(2),
     r.platformFeesTotal.toFixed(2),
@@ -141,8 +146,13 @@ export function encodeInputsToUrl(inputs: ProductInputs): string {
   params.set('cpa', String(inputs.adCpa));
   params.set('tm', String(inputs.targetMarginPct));
   params.set('ta', String(inputs.tiktokAffiliatePct));
+  params.set('tf', String(inputs.tiktokFbtFee));
   params.set('eo', String(inputs.etsyOffsiteAdsPct));
+  params.set('ar', String(inputs.amazonReferralPct));
   params.set('af', String(inputs.amazonFbaFee));
+  params.set('sp', String(inputs.shopifyPaymentPct));
+  params.set('sf', String(inputs.shopifyPaymentFixed));
+  params.set('sa', String(inputs.shopifyAppPerOrder));
   const base = `${window.location.origin}${window.location.pathname}`;
   return `${base}?${params.toString()}`;
 }
@@ -171,7 +181,12 @@ export function decodeInputsFromUrl(fallback: ProductInputs): ProductInputs {
     adCpa: num('cpa', fallback.adCpa),
     targetMarginPct: num('tm', fallback.targetMarginPct),
     tiktokAffiliatePct: num('ta', fallback.tiktokAffiliatePct),
+    tiktokFbtFee: num('tf', fallback.tiktokFbtFee),
     etsyOffsiteAdsPct,
+    amazonReferralPct: num('ar', fallback.amazonReferralPct),
     amazonFbaFee: num('af', fallback.amazonFbaFee),
+    shopifyPaymentPct: num('sp', fallback.shopifyPaymentPct),
+    shopifyPaymentFixed: num('sf', fallback.shopifyPaymentFixed),
+    shopifyAppPerOrder: num('sa', fallback.shopifyAppPerOrder),
   };
 }
